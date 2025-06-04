@@ -1,11 +1,10 @@
 from cygnus.processing.mfcc import mfcc_transformation
-from cygnus.models.vad.MarbleNet.model import MarbleNet
 from cygnus.processing import VADDataModule
-
 import torch
 from lightning.pytorch import Trainer
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint, DeviceStatsMonitor
 
+from cygnus.models.vad.MarbleNet.model import MarbleNet
 
 torch.set_float32_matmul_precision('high')
 segment_length = 10

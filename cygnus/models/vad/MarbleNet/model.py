@@ -4,6 +4,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import lightning as pl
+from pl_bolts.optimizers.lr_scheduler import LinearWarmupCosineAnnealingLR
 
 from cygnus.visualize.segment_prediction import prediction_visual
 
@@ -186,6 +187,8 @@ class MarbleNet(pl.LightningModule):
         """
         super().__init__()
         self.save_hyperparameters()
+        self.lr = lr
+        self.weight_decay = weight_decay
 
         self.B = B
         self.R = R
@@ -298,15 +301,13 @@ class MarbleNet(pl.LightningModule):
     def configure_optimizers(self):
         optimizer = torch.optim.AdamW(
             self.parameters(),
-            lr=self.hparams.lr,
-            weight_decay=self.hparams.weight_decay,
+            lr=self.lr,
+            weight_decay=self.weight_decay,
             eps=1e-8,
         )
 
         # Cosine annealing scheduler (common in MarbleNet training)
-        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-            optimizer, T_max=100, eta_min=1e-6
-        )
+        scheduler = LinearWarmupCosineAnnealingLR(optimizer, warmup_epochs=10, max_epochs=40) #TODO get fromtrainer
 
         return {
             "optimizer": optimizer,
